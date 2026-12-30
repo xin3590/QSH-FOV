@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="daisyui.css"><link rel="stylesheet" href="common.css">
+<style>
+
+.wrap{padding:4px}
+.bar{display:flex;align-items:center;gap:4px;background:oklch(var(--b2)/.95);border:1px solid oklch(var(--bc)/.14);border-radius:28px;padding:8px 10px}
+.val{flex:1;text-align:center;font-size:24px;font-weight:800;line-height:1}
+.icon{width:42px;height:42px;border-radius:50%;border:0;background:oklch(var(--bc)/.10);color:oklch(var(--bc));font-size:16px;flex:none}
+.icon.on{background:oklch(var(--p));color:oklch(var(--pc))}
+.sheet{display:none;margin-top:8px;background:oklch(var(--b2)/.95);border:1px solid oklch(var(--bc)/.14);border-radius:24px;padding:10px 14px 12px}
+.sheet.open{display:block}
+.rrow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.lab{flex:1;font-size:12px;color:oklch(var(--bc)/.55)}
+.stp{width:44px;height:44px;border-radius:12px;border:0;background:oklch(var(--bc)/.12);color:oklch(var(--bc));font-size:20px}
+.num{width:34px;text-align:center;font-size:15px;font-weight:700}
+.tiny{display:flex;gap:8px;margin-top:8px}
+.tiny button{flex:1;height:46px;border:0;border-radius:14px;background:oklch(var(--bc)/.10);color:oklch(var(--bc));font-size:14px}
+</style></head><body>
+<div class="wrap"><div class="bar">
+<button class="icon" id="minus">−</button><span class="val" id="val">110</span><button class="icon" id="plus">+</button>
+<button class="icon" id="bWrite">写</button><button class="icon" id="bDetect">检</button><button class="icon" id="more">⋯</button>
+</div>
+<div class="sheet" id="sheet">
+<input id="rng" type="range" min="30" max="179" value="110">
+<div class="rrow"><span class="lab">范围</span>
+<button class="stp" id="mn-">−</button><span class="num" id="mn">30</span><button class="stp" id="mn+">+</button>
+<span style="color:oklch(var(--bc)/.4)">~</span>
+<button class="stp" id="mx-">−</button><span class="num" id="mx">80</span><button class="stp" id="mx+">+</button></div>
+<div class="tiny"><button id="bMark">打标记</button><button id="bExport">导出</button><button id="bTheme">主题</button><button id="bMin">缩小</button></div>
+<button id="bClose" style="width:100%;height:46px;margin-top:8px;border:0;background:transparent;color:oklch(var(--bc)/.5);font-size:12px">关闭悬浮球 · 广角继续运行</button>
+</div></div>
+<script src="common.js"></script>
+<script>
+window.onState=function(){
+ document.getElementById('val').textContent=S.fov;
+ var r=document.getElementById('rng'); if(r) r.value=S.fov;
+ var mn=document.getElementById('mn'); if(mn) mn.textContent=S.gmin;
+ var mx=document.getElementById('mx'); if(mx) mx.textContent=S.gmax;
+ var p=document.getElementById('pill'); if(p){p.textContent=statusText();p.className='badge badge-sm '+statusClass();}
+ var w=document.getElementById('bWrite'); if(w) w.classList.toggle('on',!!(S.mode&1));
+ var d=document.getElementById('bDetect'); if(d) d.classList.toggle('on',!!(S.mode&2));
+ document.getElementById('bWrite').className='icon'+(S.mode&1?' on':'');
+ document.getElementById('bDetect').className='icon'+(S.mode&2?' on':'');
+ document.getElementById('more').onclick=function(){document.getElementById('sheet').classList.toggle('open');};
+
+};
+function bind(id,fn){var e=document.getElementById(id); if(e) e.onclick=fn;}
+bind('minus',function(){stepFov(-1);}); bind('plus',function(){stepFov(1);});
+bind('bWrite',function(){toggle(1);}); bind('bDetect',function(){toggle(2);});
+var R=document.getElementById('rng'); if(R) R.oninput=function(){setFov(parseInt(this.value));};
+bind('mn-',function(){stepRange('min',-1);}); bind('mn+',function(){stepRange('min',1);});
+bind('mx-',function(){stepRange('max',-1);}); bind('mx+',function(){stepRange('max',1);});
+bind('bMark',mark); bind('bExport',exportLog); bind('bTheme',cycleTheme);
+bind('bMin',minimize); bind('bClose',closeBall);
+</script>
+</body></html>

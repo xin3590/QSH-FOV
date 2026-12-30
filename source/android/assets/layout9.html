@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="daisyui.css"><link rel="stylesheet" href="common.css">
+<style>
+
+.wrap{padding:4px}
+.card{background:oklch(var(--b2)/.94);border:1px solid oklch(var(--bc)/.14);border-radius:26px;padding:10px 12px 12px}
+.tabs{display:flex;gap:6px;align-items:center}
+.tabs button.t{flex:1;height:44px;border:0;border-radius:14px;background:transparent;color:oklch(var(--bc)/.65);font-size:15px;font-weight:600}
+.tabs button.t.on{background:oklch(var(--p));color:oklch(var(--pc))}
+.tabs .sm{width:48px;height:44px;border:0;border-radius:12px;background:oklch(var(--bc)/.10);color:oklch(var(--bc));font-size:12px}
+.page{display:none;margin-top:10px}
+.page.on{display:block}
+.valrow{display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.valrow .n{font-size:64px;font-weight:800;line-height:1}
+.valrow .u{font-size:12px;color:oklch(var(--bc)/.5);margin-bottom:8px}
+.toggles{display:flex;gap:8px;margin-top:8px}
+.toggles button{flex:1;height:48px;border:0;border-radius:16px;background:oklch(var(--bc)/.10);color:oklch(var(--bc));font-size:15px;font-weight:600}
+.toggles button.on{background:oklch(var(--p));color:oklch(var(--pc))}
+.rrow{display:flex;align-items:center;gap:6px;margin-top:8px}
+.lab{flex:1;font-size:13px;color:oklch(var(--bc)/.55)}
+.stp{width:48px;height:48px;border-radius:14px;border:0;background:oklch(var(--bc)/.12);color:oklch(var(--bc));font-size:22px}
+.num{width:40px;text-align:center;font-size:18px;font-weight:700}
+.foot{display:flex;gap:8px}
+.foot button{flex:1;height:52px;border:0;border-radius:16px;background:oklch(var(--bc)/.10);color:oklch(var(--bc));font-size:16px}
+.close{display:block;width:100%;height:48px;margin-top:8px;border:0;background:transparent;color:oklch(var(--bc)/.5);font-size:13px}
+
+.tabs button.t{font-size:14px;padding:0 2px}
+button,.card,.page,.tabs .t{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .18s,color .18s,opacity .18s,box-shadow .18s}
+button:active{transform:scale(.93)}
+.card{animation:cardIn .26s cubic-bezier(.22,1,.36,1)}
+@keyframes cardIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.page.on{animation:pageIn .24s cubic-bezier(.22,1,.36,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tabs .t.on{box-shadow:0 4px 14px -4px oklch(var(--p)/.6)}
+body[data-anim="0"] *{transition:none!important;animation:none!important}
+body[data-anim="1"] button:active{transform:scale(.88)}
+body[data-anim="1"] .page.on{animation:pageIn2 .34s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pageIn2{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+body[data-anim="2"] .card{box-shadow:0 0 0 1px oklch(var(--p)/.28), 0 14px 44px -12px oklch(var(--p)/.5)}
+body[data-anim="2"] .tabs .t.on,body[data-anim="2"] .toggles button.on{animation:tabGlow 1.8s ease-in-out infinite}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+body[data-anim="3"] .card{position:relative;border-color:transparent;animation:cardIn .26s cubic-bezier(.22,1,.36,1)}
+body[data-anim="3"] .card::before{content:"";position:absolute;inset:-1px;border-radius:27px;padding:2px;
+  background:conic-gradient(from var(--ang),#ff5ec8,#ffe066,#5cff9d,#3be8ff,#7c5cff,#ff5ec8);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spinAng 3.2s linear infinite;pointer-events:none}
+@keyframes spinAng{to{--ang:360deg}}
+@keyframes tabGlow{0%,100%{box-shadow:0 0 0 0 oklch(var(--p)/0)}50%{box-shadow:0 0 16px 1px oklch(var(--p)/.65)}}
+.sect{font-size:12px;color:oklch(var(--bc)/.55);margin-top:10px}
+.optrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.opt{height:48px;border:0;border-radius:14px;background:oklch(var(--bc)/.08);color:oklch(var(--bc)/.75);font-size:14px;font-weight:600;padding:0}
+.opt.on{background:oklch(var(--p));color:oklch(var(--pc))}
+
+html,body{background-color:transparent!important;}
+html{color-scheme:normal!important;}
+</style></head><body>
+<div class="wrap"><div class="card">
+ <div class="tabs">
+  <button class="t on" data-p="0">广角</button><button class="t" data-p="1">范围</button><button class="t" data-p="2">日志</button><button class="t" data-p="3">外观</button><button class="sm" id="bMin">缩小</button>
+ </div>
+ <div class="page on" id="p0">
+  <div class="valrow"><span class="n" id="val">110</span><span class="u">FOV</span><span id="pill" class="badge badge-sm" style="margin-bottom:10px">写入中</span></div>
+  <input id="rng" type="range" min="30" max="179" value="110">
+  <div class="toggles"><button id="bWrite">写入</button><button id="bDetect">检测</button></div>
+ </div>
+ <div class="page" id="p1">
+  <div class="rrow"><span class="lab">下限</span><button class="stp" id="mn-">−</button><span class="num" id="mn">30</span><button class="stp" id="mn+">+</button></div>
+  <div class="rrow"><span class="lab">上限</span><button class="stp" id="mx-">−</button><span class="num" id="mx">80</span><button class="stp" id="mx+">+</button></div>
+ </div>
+ <div class="page" id="p2">
+  <div class="foot"><button id="bMark">打标记</button><button id="bExport">导出日志</button></div>
+  <button id="bClose" class="close">关闭悬浮球 · 广角继续运行</button>
+ </div>
+ <div class="page" id="p3">
+  <div class="sect" style="margin-top:0">悬浮球样式（暗色）</div>
+  <div class="optrow" id="balls">
+   <button class="opt" data-b="0">暗夜环</button><button class="opt" data-b="1">极简</button><button class="opt" data-b="2">流彩</button><button class="opt" data-b="3">暗紫</button>
+  </div>
+  <div class="sect">交互动效</div>
+  <div class="optrow" id="anims">
+   <button class="opt" data-a="0">无</button><button class="opt" data-a="1">弹簧</button><button class="opt" data-a="2">流光</button><button class="opt" data-a="3">流彩</button>
+  </div>
+  <div class="sect">面板配色</div>
+  <div class="toggles"><button id="bTheme">换主题</button></div>
+ </div>
+</div></div>
+<script src="common.js"></script>
+<script>
+window.onState=function(){
+ document.getElementById('val').textContent=S.fov;
+ var r=document.getElementById('rng'); if(r) r.value=S.fov;
+ var mn=document.getElementById('mn'); if(mn) mn.textContent=S.gmin;
+ var mx=document.getElementById('mx'); if(mx) mx.textContent=S.gmax;
+ var p=document.getElementById('pill'); if(p){p.textContent=statusText();p.className='badge badge-sm '+statusClass();}
+ var w=document.getElementById('bWrite'); if(w) w.classList.toggle('on',!!(S.mode&1));
+ var d=document.getElementById('bDetect'); if(d) d.classList.toggle('on',!!(S.mode&2));
+ var tabs=document.querySelectorAll('.tabs .t');
+ for(var i=0;i<tabs.length;i++){ tabs[i].onclick=function(){ var p=this.dataset.p; for(var j=0;j<tabs.length;j++) tabs[j].classList.toggle('on',tabs[j]===this); for(var k=0;k<4;k++) document.getElementById('p'+k).classList.toggle('on',(''+k)===p); if(window.notifyHeight) notifyHeight(); }; }
+
+};
+function bind(id,fn){var e=document.getElementById(id); if(e) e.onclick=fn;}
+bind('minus',function(){stepFov(-1);}); bind('plus',function(){stepFov(1);});
+bind('bWrite',function(){toggle(1);}); bind('bDetect',function(){toggle(2);});
+var R=document.getElementById('rng'); if(R) R.oninput=function(){setFov(parseInt(this.value));};
+bind('mn-',function(){stepRange('min',-1);}); bind('mn+',function(){stepRange('min',1);});
+bind('mx-',function(){stepRange('max',-1);}); bind('mx+',function(){stepRange('max',1);});
+bind('bMark',mark); bind('bExport',exportLog); bind('bTheme',cycleTheme);
+bind('bMin',minimize); bind('bClose',closeBall);
+var BALL=0, ANIM=1;
+function syncOpts(){
+ var bs=document.querySelectorAll('#balls .opt');
+ for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', parseInt(bs[i].dataset.b)===BALL);
+ var as=document.querySelectorAll('#anims .opt');
+ for(var i=0;i<as.length;i++) as[i].classList.toggle('on', parseInt(as[i].dataset.a)===ANIM);
+}
+window.qshPrefs=function(b,a){ BALL=b|0; ANIM=a|0; document.body.setAttribute('data-anim',''+ANIM); syncOpts(); };
+(function(){
+ var bs=document.querySelectorAll('#balls .opt');
+ for(var i=0;i<bs.length;i++) bs[i].onclick=function(){ BALL=parseInt(this.dataset.b); syncOpts(); Qsh.setBall(BALL); };
+ var as=document.querySelectorAll('#anims .opt');
+ for(var i=0;i<as.length;i++) as[i].onclick=function(){ ANIM=parseInt(this.dataset.a); document.body.setAttribute('data-anim',''+ANIM); syncOpts(); Qsh.setAnim(ANIM); };
+ document.body.setAttribute('data-anim',''+ANIM); syncOpts();
+})();
+</script>
+</body></html>

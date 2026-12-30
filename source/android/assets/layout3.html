@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="daisyui.css">
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden;}
+  body{font-family:system-ui,-apple-system,"Noto Sans CJK SC",sans-serif;color:oklch(var(--bc));}
+  .wrap{padding:4px;}
+  .card{background:oklch(var(--b2)/0.92);border:1px solid oklch(var(--bc)/0.14);border-radius:28px;padding:14px 16px 10px;color:oklch(var(--bc));}
+  .top{display:flex;align-items:center;gap:8px}
+  .top .tit{flex:1;font-size:11px;letter-spacing:.24em;color:oklch(var(--bc)/0.55)}
+  .knob{position:relative;width:200px;height:200px;margin:2px auto 0}
+  .knob svg{width:100%;height:100%;display:block;touch-action:none}
+  .knob .cv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+  .knob .n{font-size:52px;font-weight:800;line-height:1;letter-spacing:-2px}
+  .knob .u{font-size:11px;color:oklch(var(--bc)/0.5);margin-top:4px}
+  .chips{display:flex;gap:8px;margin-top:2px}
+  .chip{flex:1;border:0;border-radius:16px;padding:9px 0;font-size:14px;font-weight:600;background:oklch(var(--bc)/0.10);color:oklch(var(--bc));opacity:.6}
+  .chip.on{background:oklch(var(--p));color:oklch(var(--pc));opacity:1}
+  .sheet{margin-top:10px}
+  .row{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .row .lab{flex:1;font-size:12px;color:oklch(var(--bc)/0.55)}
+  .stp{width:30px;height:30px;border-radius:10px;border:0;background:oklch(var(--bc)/0.12);color:oklch(var(--bc));font-size:16px;line-height:1}
+  .num{width:28px;text-align:center;font-size:14px;font-weight:700}
+  .tiny{display:flex;gap:8px;margin-top:8px}
+  .tiny button{flex:1;border:0;border-radius:16px;padding:8px 0;font-size:13px;background:oklch(var(--bc)/0.10);color:oklch(var(--bc))}
+  .close{display:block;width:100%;margin-top:4px;border:0;background:transparent;color:oklch(var(--bc)/0.45);font-size:11px;padding:6px 0}
+
+  /* 触控规范：所有可点区域 >= 44-48px */
+  #theme,#min{min-width:48px;min-height:44px;font-size:14px;padding:0 10px;}
+  .knob{width:224px;height:224px;}
+  .knob .n{font-size:56px;}
+  .chip{height:48px;font-size:15px;}
+  .stp{width:44px;height:44px;font-size:20px;border-radius:12px;}
+  .num{width:34px;font-size:15px;}
+  .tiny button{height:48px;font-size:15px;}
+  .close{height:48px;font-size:13px;}
+  .row{gap:7px;}
+
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="top">
+    <span class="tit">FOV</span>
+    <span id="pill" class="badge badge-sm">写入中</span>
+    <button id="theme" class="btn btn-xs btn-ghost">主题</button>
+    <button id="min" class="btn btn-xs btn-ghost">缩小</button>
+  </div>
+  <div class="knob">
+    <svg viewBox="0 0 200 200" id="svg">
+      <circle cx="100" cy="100" r="80" fill="none" stroke="oklch(var(--bc)/0.12)" stroke-width="14"
+              stroke-linecap="round" stroke-dasharray="377 503" transform="rotate(135 100 100)"/>
+      <circle id="prog" cx="100" cy="100" r="80" fill="none" stroke="oklch(var(--p))" stroke-width="14"
+              stroke-linecap="round" stroke-dasharray="0 503" transform="rotate(135 100 100)"/>
+    </svg>
+    <div class="cv"><span class="n" id="val">110</span><span class="u">把圆环</span></div>
+  </div>
+  <div class="chips">
+    <button id="bWrite" class="chip">写入</button>
+    <button id="bDetect" class="chip">检测</button>
+  </div>
+  <div class="sheet" id="sheet">
+    <div class="lab" style="margin-top:8px">触发范围</div>
+    <div class="row">
+      <button class="stp" id="mn-">−</button><span class="num" id="mn">30</span><button class="stp" id="mn+">+</button>
+      <span style="color:oklch(var(--bc)/0.4)">~</span>
+      <button class="stp" id="mx-">−</button><span class="num" id="mx">80</span><button class="stp" id="mx+">+</button>
+    </div>
+    <div class="tiny">
+      <button id="bMark">打标记</button>
+      <button id="bExport">导出日志</button>
+    </div>
+    <button id="bClose" class="close">关闭悬浮球 · 广角继续运行</button>
+  </div>
+</div></div>
+<script>
+var S={fov:110,mode:0,gmin:30,gmax:80};
+var THEMES=['dark','dim','night','sunset','synthwave','dracula','cyberpunk','nord','coffee','emerald','cupcake','light'];
+var ti=0; try{ti=parseInt(localStorage.getItem('qsh_theme')||'0')||0;}catch(e){}
+function applyTheme(){ti=((ti%THEMES.length)+THEMES.length)%THEMES.length;document.documentElement.setAttribute('data-theme',THEMES[ti]);try{localStorage.setItem('qsh_theme',ti);}catch(e){}}
+applyTheme();
+document.getElementById('theme').onclick=function(){ti=(ti+1)%THEMES.length;applyTheme();};
+function render(){
+  document.getElementById('val').textContent=S.fov;
+  document.getElementById('mn').textContent=S.gmin;
+  document.getElementById('mx').textContent=S.gmax;
+  var p=(S.fov-30)/149; document.getElementById('prog').setAttribute('stroke-dasharray',(p*377).toFixed(1)+' 503');
+  var m=S.mode&3; var pl=document.getElementById('pill');
+  pl.textContent=m==0?'已关闭':(m==1?'写入中':(m==2?'检测中':'写入 + 检测'));
+  pl.className='badge badge-sm '+(m==1?'badge-success':(m==2?'badge-info':(m==3?'badge-warning':'badge-ghost')));
+  document.getElementById('bWrite').className='chip'+((S.mode&1)?' on':'');
+  document.getElementById('bDetect').className='chip'+((S.mode&2)?' on':'');
+}
+window.qshUpdate=function(j){try{var o=JSON.parse(j);if(o){S=o;render();}}catch(e){}};
+var svg=document.getElementById('svg'), drag=false;
+function pv(e){var r=svg.getBoundingClientRect(); var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left-100*(r.width/200); var y=(e.touches?e.touches[0].clientY:e.clientY)-r.top-100*(r.height/200); var d=Math.atan2(y,x)*180/Math.PI; var t=(d-135+720)%360; if(t>270) t=(t>315)?0:270; var v=30+Math.round(t/270*149); if(v<30)v=30; if(v>179)v=179; if(v!=S.fov){S.fov=v;S.mode|=1;render();Qsh.setFov(v);} }
+svg.addEventListener('touchstart',function(e){drag=true;pv(e);e.preventDefault();},{passive:false});
+svg.addEventListener('touchmove',function(e){if(drag){pv(e);e.preventDefault();}},{passive:false});
+svg.addEventListener('touchend',function(){drag=false;});
+svg.addEventListener('mousedown',function(e){drag=true;pv(e);});
+window.addEventListener('mousemove',function(e){if(drag)pv(e);});
+window.addEventListener('mouseup',function(){drag=false;});
+document.getElementById('bWrite').onclick=function(){Qsh.toggle(1);};
+document.getElementById('bDetect').onclick=function(){Qsh.toggle(2);};
+document.getElementById('mn-').onclick=function(){if(S.gmin>1){S.gmin--;render();Qsh.range(S.gmin,S.gmax);}};
+document.getElementById('mn+').onclick=function(){if(S.gmin<179){S.gmin++;render();Qsh.range(S.gmin,S.gmax);}};
+document.getElementById('mx-').onclick=function(){if(S.gmax>1){S.gmax--;render();Qsh.range(S.gmin,S.gmax);}};
+document.getElementById('mx+').onclick=function(){if(S.gmax<179){S.gmax++;render();Qsh.range(S.gmin,S.gmax);}};
+document.getElementById('bMark').onclick=function(){Qsh.mark();};
+document.getElementById('bExport').onclick=function(){Qsh.exportLog();};
+document.getElementById('min').onclick=function(){Qsh.minimize();};
+document.getElementById('bClose').onclick=function(){Qsh.closeBall();};
+Qsh.ready();
+</script>
+</body></html>

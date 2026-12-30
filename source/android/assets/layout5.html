@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="daisyui.css"><link rel="stylesheet" href="common.css">
+<style>
+
+.wrap{padding:4px}
+.card{background:oklch(var(--b2)/.94);border:1px solid oklch(var(--bc)/.14);border-radius:26px;padding:12px 14px;color:oklch(var(--bc))}
+.top{display:flex;align-items:center;gap:6px}
+.tit{flex:1;font-size:12px;letter-spacing:.2em;color:oklch(var(--bc)/.55)}
+.main{display:flex;gap:10px;margin-top:8px}
+.fader{width:64px;height:230px;position:relative;flex:none}
+.fader input{transform:rotate(-90deg);position:absolute;left:-83px;top:91px;width:230px;height:48px}
+.col{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.val{font-size:56px;font-weight:800;line-height:1}
+.unit{font-size:11px;color:oklch(var(--bc)/.5);margin-top:-6px}
+.row2{display:flex;gap:8px}
+.big{flex:1;height:48px;border:0;border-radius:16px;font-size:16px;font-weight:600;background:oklch(var(--bc)/.10);color:oklch(var(--bc))}
+.big.on{background:oklch(var(--p));color:oklch(var(--pc))}
+.rrow{display:flex;align-items:center;gap:6px;margin-top:8px}
+.lab{font-size:12px;color:oklch(var(--bc)/.55);flex:1}
+.stp{width:44px;height:44px;border-radius:12px;border:0;background:oklch(var(--bc)/.12);color:oklch(var(--bc));font-size:20px}
+.num{width:30px;text-align:center;font-size:15px;font-weight:700}
+.foot{display:flex;gap:8px;margin-top:8px}
+.foot button{flex:1;height:44px;border:0;border-radius:14px;background:oklch(var(--bc)/.10);color:oklch(var(--bc));font-size:14px}
+</style></head><body>
+<div class="wrap"><div class="card">
+ <div class="top"><span class="tit">FOV</span><span id="pill" class="badge badge-sm">写入中</span><button id="bTheme" class="btn btn-xs">主题</button><button id="bMin" class="btn btn-xs">缩小</button></div>
+ <div class="main">
+  <div class="fader"><input id="rng" type="range" min="30" max="179" value="110"></div>
+  <div class="col">
+   <div class="val" id="val">110</div><div class="unit">FOV</div>
+   <div class="row2"><button class="big" id="minus">−</button><button class="big" id="plus">+</button></div>
+   <div class="row2"><button class="big" id="bWrite">写入</button><button class="big" id="bDetect">检测</button></div>
+  </div>
+ </div>
+ <div class="rrow" style="margin-top:8px"><span class="lab">触发范围</span></div>
+ <div class="rrow"><button class="stp" id="mn-">−</button><span class="num" id="mn">30</span><button class="stp" id="mn+">+</button>
+  <span style="color:oklch(var(--bc)/.4)">~</span><button class="stp" id="mx-">−</button><span class="num" id="mx">80</span><button class="stp" id="mx+">+</button></div>
+ <div class="foot"><button id="bMark">打标记</button><button id="bExport">导出日志</button></div>
+ <div class="foot"><button id="bClose" style="background:transparent;color:oklch(var(--bc)/.5)">关闭悬浮球 · 广角继续运行</button></div>
+</div></div>
+<script src="common.js"></script>
+<script>
+window.onState=function(){
+ document.getElementById('val').textContent=S.fov;
+ var r=document.getElementById('rng'); if(r) r.value=S.fov;
+ var mn=document.getElementById('mn'); if(mn) mn.textContent=S.gmin;
+ var mx=document.getElementById('mx'); if(mx) mx.textContent=S.gmax;
+ var p=document.getElementById('pill'); if(p){p.textContent=statusText();p.className='badge badge-sm '+statusClass();}
+ var w=document.getElementById('bWrite'); if(w) w.classList.toggle('on',!!(S.mode&1));
+ var d=document.getElementById('bDetect'); if(d) d.classList.toggle('on',!!(S.mode&2));
+
+};
+function bind(id,fn){var e=document.getElementById(id); if(e) e.onclick=fn;}
+bind('minus',function(){stepFov(-1);}); bind('plus',function(){stepFov(1);});
+bind('bWrite',function(){toggle(1);}); bind('bDetect',function(){toggle(2);});
+var R=document.getElementById('rng'); if(R) R.oninput=function(){setFov(parseInt(this.value));};
+bind('mn-',function(){stepRange('min',-1);}); bind('mn+',function(){stepRange('min',1);});
+bind('mx-',function(){stepRange('max',-1);}); bind('mx+',function(){stepRange('max',1);});
+bind('bMark',mark); bind('bExport',exportLog); bind('bTheme',cycleTheme);
+bind('bMin',minimize); bind('bClose',closeBall);
+</script>
+</body></html>

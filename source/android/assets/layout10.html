@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="daisyui.css"><link rel="stylesheet" href="common.css">
+<style>
+html,body{background:transparent;}
+.wrap{padding:4px;font-family:"DejaVu Sans Mono",ui-monospace,monospace;}
+.term{background:#050806;border:1px solid #1f7a4d;border-radius:10px;padding:12px 14px;color:#39ff9a;box-shadow:0 0 24px rgba(0,255,140,.18)}
+.hd{display:flex;align-items:center;gap:8px;font-size:12px;color:#1f9e63}
+.hd .sp{flex:1}
+.hd button{height:44px;min-width:48px;border:1px solid #1f7a4d;border-radius:8px;background:transparent;color:#39ff9a;font-size:14px;font-family:inherit}
+.big{font-size:15px;margin-top:8px;color:#1f9e63}
+.big b{font-size:56px;font-weight:700;color:#39ff9a;display:block;line-height:1.1;letter-spacing:-1px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#0f3a25;border:1px solid #1f7a4d}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:0;background:#39ff9a;border:2px solid #050806}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.kv button{height:46px;border:1px solid #1f7a4d;border-radius:8px;background:transparent;color:#39ff9a;font-weight:600;font-size:14px;padding:0 4px;font-family:inherit;white-space:nowrap}
+.kv button.on{background:#39ff9a;color:#03120a}
+.rng{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px}
+.rng .l{flex:1;color:#1f9e63}
+.rng button{width:44px;height:44px;border:1px solid #1f7a4d;border-radius:8px;background:transparent;color:#39ff9a;font-size:18px;font-family:inherit}
+.rng .v{width:34px;text-align:center;font-size:15px}
+.cl{width:100%;height:44px;margin-top:8px;border:1px dashed #1f7a4d;border-radius:8px;background:transparent;color:#1f9e63;font:13px inherit;font-family:inherit}
+</style></head><body>
+<div class="wrap"><div class="term">
+ <div class="hd">QSH-FOV / 终端<span class="sp"></span><button id="bTheme">主题</button><button id="bMin">缩小</button></div>
+ <div class="big">FOV&gt; <b id="val">110</b></div>
+ <input id="rng" type="range" min="30" max="179" value="110">
+ <div class="kv"><button id="bWrite">写入:关</button><button id="bDetect">检测:关</button><button id="bMark">mark</button><button id="bExport">export</button></div>
+ <div class="rng"><span class="l">R</span><button id="mn-">−</button><span class="v" id="mn">30</span><button id="mn+">+</button><span>..</span><button id="mx-">−</button><span class="v" id="mx">80</span><button id="mx+">+</button></div>
+ <button id="bClose" class="cl">关闭悬浮球 · 广角继续运行</button>
+</div></div>
+<script src="common.js"></script>
+<script>
+window.onState=function(){
+ document.getElementById('val').textContent=S.fov;
+ var r=document.getElementById('rng'); if(r) r.value=S.fov;
+ var mn=document.getElementById('mn'); if(mn) mn.textContent=S.gmin;
+ var mx=document.getElementById('mx'); if(mx) mx.textContent=S.gmax;
+ var p=document.getElementById('pill'); if(p){p.textContent=statusText();p.className='badge badge-sm '+statusClass();}
+ var w2=document.getElementById('bWrite'); if(w2){w2.classList.toggle('on',!!(S.mode&1));w2.textContent='写入:'+((S.mode&1)?'开':'关');}
+ var d2=document.getElementById('bDetect'); if(d2){d2.classList.toggle('on',!!(S.mode&2));d2.textContent='检测:'+((S.mode&2)?'开':'关');}
+ var w=document.getElementById('bWrite'), d=document.getElementById('bDetect');
+ if(w) w.textContent='写入:'+((S.mode&1)?'开':'关'); if(d) d.textContent='检测:'+((S.mode&2)?'开':'关');
+
+};
+function bind(id,fn){var e=document.getElementById(id); if(e) e.onclick=fn;}
+bind('minus',function(){stepFov(-1);}); bind('plus',function(){stepFov(1);});
+bind('bWrite',function(){toggle(1);}); bind('bDetect',function(){toggle(2);});
+var R=document.getElementById('rng'); if(R) R.oninput=function(){setFov(parseInt(this.value));};
+bind('mn-',function(){stepRange('min',-1);}); bind('mn+',function(){stepRange('min',1);});
+bind('mx-',function(){stepRange('max',-1);}); bind('mx+',function(){stepRange('max',1);});
+bind('bMark',mark); bind('bExport',exportLog); bind('bTheme',cycleTheme);
+bind('bMin',minimize); bind('bClose',closeBall);
+</script>
+</body></html>

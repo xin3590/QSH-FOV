@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="daisyui.css"><link rel="stylesheet" href="common.css">
+<style>
+
+.wrap{padding:4px}
+.card{background:oklch(var(--b2)/.94);border:1px solid oklch(var(--bc)/.14);border-radius:26px;padding:10px 14px 12px}
+.top{display:flex;align-items:center;gap:6px}
+.tit{flex:1;font-size:12px;letter-spacing:.2em;color:oklch(var(--bc)/.55)}
+.gauge{width:100%;max-width:280px;margin:0 auto;height:130px}
+.gauge svg{width:100%;height:100%;display:block}
+.gval{text-align:center;font-size:42px;font-weight:800;line-height:1;margin-top:-4px}
+.gval small{display:block;font-size:11px;font-weight:400;color:oklch(var(--bc)/.5)}
+.row2{display:flex;gap:8px;margin-top:4px;align-items:center}
+.big{height:52px;border:0;border-radius:16px;font-size:22px;font-weight:700;background:oklch(var(--bc)/.10);color:oklch(var(--bc));flex:none;width:56px}
+.chip{flex:1;height:48px;border:0;border-radius:14px;background:oklch(var(--bc)/.10);color:oklch(var(--bc));font-size:15px;font-weight:600}
+.chip.on{background:oklch(var(--p));color:oklch(var(--pc))}
+.presets{display:flex;gap:6px;margin-top:8px}
+.presets button{flex:1;height:42px;border:0;border-radius:12px;background:oklch(var(--bc)/.08);color:oklch(var(--bc));font-size:13px}
+.foot{display:flex;gap:8px;margin-top:8px}
+.foot button{flex:1;height:44px;border:0;border-radius:14px;background:oklch(var(--bc)/.10);color:oklch(var(--bc));font-size:14px}
+</style></head><body>
+<div class="wrap"><div class="card">
+<div class="top"><span class="tit">FOV</span><span id="pill" class="badge badge-sm">写入中</span><button id="bTheme" class="btn btn-xs">主题</button><button id="bMin" class="btn btn-xs">缩小</button></div>
+<div class="gauge">
+<svg viewBox="0 0 260 140">
+ <path d="M20 130 A110 110 0 0 1 240 130" fill="none" stroke="oklch(var(--bc)/.14)" stroke-width="14" stroke-linecap="round"/>
+ <path id="prog" d="M20 130 A110 110 0 0 1 240 130" fill="none" stroke="oklch(var(--p))" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+ <g id="needle" transform="rotate(-90 130 130)"><line x1="130" y1="130" x2="130" y2="46" stroke="oklch(var(--bc))" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="130" r="8" fill="oklch(var(--p))"/></g>
+</svg>
+</div>
+<div class="gval" id="val">110<small>FOV</small></div>
+<div class="presets"><button data-v="60">60</button><button data-v="80">80</button><button data-v="101">101</button><button data-v="120">120</button><button data-v="165">165</button></div>
+<div class="row2"><button class="big" id="minus">−</button><button class="chip" id="bWrite">写入</button><button class="chip" id="bDetect">检测</button><button class="big" id="plus">+</button></div>
+<div class="foot"><button id="bMark">打标记</button><button id="bExport">导出</button></div>
+<button id="bClose" style="display:block;width:100%;height:44px;margin-top:8px;border:0;background:transparent;color:oklch(var(--bc)/.5);font-size:12px">关闭悬浮球 · 广角继续运行</button>
+</div></div>
+<script src="common.js"></script>
+<script>
+window.onState=function(){
+ document.getElementById('val').textContent=S.fov;
+ var r=document.getElementById('rng'); if(r) r.value=S.fov;
+ var mn=document.getElementById('mn'); if(mn) mn.textContent=S.gmin;
+ var mx=document.getElementById('mx'); if(mx) mx.textContent=S.gmax;
+ var p=document.getElementById('pill'); if(p){p.textContent=statusText();p.className='badge badge-sm '+statusClass();}
+ var w=document.getElementById('bWrite'); if(w) w.classList.toggle('on',!!(S.mode&1));
+ var d=document.getElementById('bDetect'); if(d) d.classList.toggle('on',!!(S.mode&2));
+ var pv=(S.fov-30)/149; var pr=document.getElementById('prog'); if(pr) pr.setAttribute('stroke-dasharray',(pv*100).toFixed(1)+' 100');
+ var nd=document.getElementById('needle'); if(nd) nd.setAttribute('transform','rotate('+(-90+180*pv).toFixed(1)+' 130 130)');
+ var prs=document.querySelectorAll('.presets button'); for(var i=0;i<prs.length;i++) prs[i].onclick=function(){setFov(parseInt(this.dataset.v));};
+
+};
+function bind(id,fn){var e=document.getElementById(id); if(e) e.onclick=fn;}
+bind('minus',function(){stepFov(-1);}); bind('plus',function(){stepFov(1);});
+bind('bWrite',function(){toggle(1);}); bind('bDetect',function(){toggle(2);});
+var R=document.getElementById('rng'); if(R) R.oninput=function(){setFov(parseInt(this.value));};
+bind('mn-',function(){stepRange('min',-1);}); bind('mn+',function(){stepRange('min',1);});
+bind('mx-',function(){stepRange('max',-1);}); bind('mx+',function(){stepRange('max',1);});
+bind('bMark',mark); bind('bExport',exportLog); bind('bTheme',cycleTheme);
+bind('bMin',minimize); bind('bClose',closeBall);
+</script>
+</body></html>
